@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tweentech — Where tradition meets tomorrow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root{
+    --white:#FFFFFF;
+    --mist:#F5F8FC;
+    --ink:#0A0E1A;
+    --persian:#003CB0;
+    --dodger:#3E9DFF;
+    --grey:#6B7280;
+    --line-grey:rgba(10,14,26,0.12);
+    --ease:cubic-bezier(.16,.84,.32,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:auto;}
+  body{
+    font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background:var(--white);
+    color:var(--ink);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed;top:0;left:0;width:100%;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:28px 48px;
+    z-index:100;
+    mix-blend-mode:difference;
+    color:#fff;
+  }
+  .logo{font-weight:700;font-size:15px;letter-spacing:0.02em;}
+  nav{display:flex;gap:36px;}
+  nav a{font-size:12px;font-weight:500;opacity:0.85;transition:opacity .3s var(--ease);}
+  nav a:hover{opacity:1;}
+  .nav-toggle{display:none;}
+  @media (max-width:768px){
+    nav{display:none;}
+    header{padding:22px 24px;}
+  }
+
+  /* ---------- SCENE BASE ---------- */
+  .scene{
+    position:relative;
+    min-height:100vh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:0 48px;
+    overflow:hidden;
+  }
+  @media (max-width:768px){ .scene{padding:0 24px;} }
+
+  .eyebrow{
+    font-size:11px;
+    color:var(--dodger);
+    margin-bottom:22px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:24px;height:1px;
+    background:var(--dodger);
+    display:inline-block;
+  }
+
+  .scene h1, .scene h2{
+    font-weight:700;
+    line-height:1.02;
+    letter-spacing:-0.02em;
+  }
+  .split{display:block;overflow:hidden;}
+  .split span{display:inline-block;will-change:transform;}
+
+  /* ---------- MOTIF: kente/circuit weave ---------- */
+  .motif-wrap{
+    position:absolute;
+    left:0;right:0;
+    pointer-events:none;
+    z-index:0;
+  }
+  .motif-wrap svg{width:100%;height:100%;display:block;}
+  .motif-line{
+    fill:none;
+    stroke-width:1.4;
+    stroke-linecap:round;
+  }
+
+  /* ---------- SCENE 1: COLD OPEN ---------- */
+  #s1{background:var(--ink);color:#fff;}
+  #s1 h1{
+    font-size:clamp(48px,8vw,120px);
+    color:#fff;
+    max-width:1100px;
+  }
+  #s1 .accent{color:var(--dodger);}
+  #s1 .motif-wrap{bottom:0;height:38%;opacity:0.9;}
+  #s1 .scroll-cue{
+    position:absolute;bottom:40px;left:48px;
+    display:flex;align-items:center;gap:12px;
+    font-size:11px;color:rgba(255,255,255,0.5);
+  }
+  #s1 .scroll-cue .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--dodger);
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:0.3;transform:scale(0.8);}50%{opacity:1;transform:scale(1.2);}}
+
+  /* ---------- SCENE 2: TENSION ---------- */
+  #s2{background:var(--mist);}
+  #s2 .grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  #s2 h2{font-size:clamp(32px,4.2vw,58px);color:var(--ink);}
+  #s2 p{font-size:17px;line-height:1.65;color:var(--grey);max-width:440px;margin-top:24px;}
+  @media (max-width:900px){ #s2 .grid{grid-template-columns:1fr;gap:32px;} }
+  .stat-col{display:flex;flex-direction:column;gap:28px;}
+  .stat{border-top:1px solid var(--line-grey);padding-top:14px;}
+  .stat .num{font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--persian);font-weight:600;}
+  .stat .label{font-size:12px;color:var(--grey);margin-top:4px;}
+
+  /* ---------- SCENE 3: THE REVEAL ---------- */
+  #s3{background:var(--persian);color:#fff;align-items:center;text-align:center;}
+  #s3 .eyebrow{color:rgba(255,255,255,0.7);justify-content:center;}
+  #s3 .eyebrow::before{background:rgba(255,255,255,0.7);}
+  #s3 h2{font-size:clamp(36px,5.6vw,80px);color:#fff;max-width:900px;margin:0 auto;}
+  #s3 p{max-width:560px;margin:26px auto 0;font-size:17px;line-height:1.7;color:rgba(255,255,255,0.82);}
+  #s3 .motif-wrap{top:0;height:100%;opacity:0.15;}
+
+  /* ---------- SCENE 4: CORE MECHANISM ---------- */
+  #s4{background:#fff;}
+  #s4 .mech-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;}
+  #s4 h2{font-size:clamp(30px,4vw,52px);max-width:640px;}
+  #s4 .mech-note{font-size:15px;line-height:1.7;color:var(--grey);max-width:340px;}
+  #s4 .mech-note .mono{display:block;color:var(--persian);font-size:11px;margin-bottom:10px;}
+
+  /* ---------- FEATURE CHAPTERS (5-8) ---------- */
+  .feature{background:#fff;border-top:1px solid var(--line-grey);}
+  .feature-inner{
+    display:grid;grid-template-columns:0.9fr 1.4fr;gap:70px;align-items:center;width:100%;
+  }
+  .feature.reverse .feature-inner{grid-template-columns:1.4fr 0.9fr;}
+  .feature.reverse .feature-copy{order:2;}
+  .feature.reverse .feature-visual{order:1;}
+  @media (max-width:900px){
+    .feature-inner{grid-template-columns:1fr !important;gap:36px;}
+    .feature.reverse .feature-copy, .feature.reverse .feature-visual{order:unset !important;}
+  }
+  .feature-num{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dodger);margin-bottom:18px;
+  }
+  .feature h3{font-size:clamp(26px,3.2vw,42px);margin-bottom:18px;letter-spacing:-0.01em;}
+  .feature p{font-size:16px;line-height:1.7;color:var(--grey);max-width:420px;}
+  .feature-visual{
+    aspect-ratio:4/3;border-radius:2px;position:relative;overflow:hidden;
+    background:var(--mist);
+  }
+  .feature-visual svg{width:100%;height:100%;}
+
+  /* ---------- SCENE 9: PROOF & TRUST ---------- */
+  #s9{background:var(--ink);color:#fff;}
+  #s9 h2{font-size:clamp(30px,4vw,50px);color:#fff;max-width:640px;margin-bottom:60px;}
+  #s9 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;}
+  #s9 .stat{border-top:1px solid rgba(255,255,255,0.15);}
+  #s9 .stat .num{color:var(--dodger);}
+  #s9 .stat .label{color:rgba(255,255,255,0.55);}
+  @media (max-width:900px){ #s9 .stats-row{grid-template-columns:1fr 1fr;} }
+
+  /* ---------- SCENE 10: UNDER THE HOOD ---------- */
+  #s10{background:var(--mist);}
+  #s10 .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;}
+  #s10 h2{font-size:clamp(30px,4vw,50px);margin-bottom:50px;max-width:640px;}
+  #s10 .principle{border-top:1px solid var(--line-grey);padding-top:16px;}
+  #s10 .principle .mono{color:var(--persian);font-size:11px;display:block;margin-bottom:10px;}
+  #s10 .principle p{font-size:14.5px;color:var(--grey);line-height:1.6;}
+  @media (max-width:900px){ #s10 .principles{grid-template-columns:1fr;} }
+
+  /* ---------- SCENE 11: CLOSING ---------- */
+  #s11{background:var(--persian);color:#fff;align-items:center;text-align:center;}
+  #s11 h2{font-size:clamp(38px,6vw,88px);color:#fff;max-width:900px;margin:0 auto;}
+  #s11 .cta{
+    margin-top:44px;display:inline-flex;align-items:center;gap:14px;
+    padding:16px 34px;background:#fff;color:var(--persian);
+    border-radius:100px;font-size:14px;font-weight:600;
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  #s11 .cta:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,0.25);}
+  footer{
+    background:var(--ink);color:rgba(255,255,255,0.5);
+    padding:32px 48px;display:flex;justify-content:space-between;font-size:12px;
+    flex-wrap:wrap;gap:12px;
+  }
+
+  ::selection{background:var(--dodger);color:#fff;}
+
+  /* ---------- FILM GRAIN (global, cheap, GPU-safe) ---------- */
+  .grain{
+    position:fixed;inset:0;z-index:200;pointer-events:none;
+    opacity:0.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- GLOW ORBS (ambient AI-product atmosphere) ---------- */
+  .glow-orb{
+    position:absolute;border-radius:50%;
+    filter:blur(90px);pointer-events:none;z-index:0;
+    will-change:transform,opacity;
+  }
+  @keyframes drift{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(4%,-6%) scale(1.12);}
+  }
+  @keyframes drift2{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-5%,5%) scale(1.08);}
+  }
+
+  /* ---------- HERO IMAGE (scene 1) ---------- */
+  #s1{background:var(--ink);}
+  .hero-media{
+    position:absolute;inset:0;z-index:0;
+    overflow:hidden;
+  }
+  .hero-media img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:saturate(0.7) contrast(1.05);
+    animation:kenburns 26s ease-in-out infinite alternate;
+    opacity:0.55;
+  }
+  @keyframes kenburns{
+    0%{transform:scale(1) translate(0,0);}
+    100%{transform:scale(1.12) translate(-1.5%,-1%);}
+  }
+  .hero-media::before{
+    content:'';position:absolute;inset:0;z-index:1;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 40%, rgba(0,60,176,0.55), transparent 70%),
+      linear-gradient(180deg, rgba(10,14,26,0.75) 0%, rgba(10,14,26,0.4) 40%, rgba(10,14,26,0.95) 100%);
+  }
+  .spotlight{
+    position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(circle 380px at var(--mx,50%) var(--my,50%), rgba(62,157,255,0.16), transparent 70%);
+    transition:background .1s linear;
+  }
+  #s1 > *:not(.hero-media):not(.spotlight){position:relative;z-index:3;}
+
+  /* ---------- GLASSMORPHIC CARDS ---------- */
+  .glass{
+    background:rgba(255,255,255,0.55);
+    backdrop-filter:blur(16px) saturate(1.4);
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);
+    border:1px solid rgba(255,255,255,0.6);
+    box-shadow:0 8px 32px rgba(0,20,60,0.06);
+  }
+  .glass-dark{
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(16px) saturate(1.4);
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);
+    border:1px solid rgba(255,255,255,0.12);
+  }
+  #s2 .stat{
+    padding:18px 20px 20px;border-top:none;border-radius:14px;
+  }
+  #s9 .stat{
+    padding:18px 20px 20px;border-top:none;border-radius:14px;
+  }
+
+  /* ---------- CREDIBILITY PANEL (scene 9) ---------- */
+  #s9 .proof-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;margin-bottom:56px;}
+  #s9 .proof-media{
+    position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;
+  }
+  #s9 .proof-media img{
+    width:100%;height:100%;object-fit:cover;
+    filter:grayscale(0.85) contrast(1.05);
+    transition:filter 1s var(--ease), transform 1.2s var(--ease);
+    transform:scale(1.04);
+  }
+  #s9 .proof-media:hover img{filter:grayscale(0);transform:scale(1.1);}
+  #s9 .proof-media::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg, transparent 60%, rgba(0,60,176,0.5) 100%);
+  }
+  #s9 .proof-caption{
+    position:absolute;bottom:16px;left:18px;z-index:2;
+    font-size:11px;color:#fff;
+  }
+  @media (max-width:900px){ #s9 .proof-grid{grid-template-columns:1fr;} }
+
+  /* ---------- Feature visuals: glass frame ---------- */
+  .feature-visual{
+    border:1px solid var(--line-grey);
+    position:relative;
+  }
+  .feature-visual::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg, rgba(0,60,176,0.06), rgba(62,157,255,0.03));
+    pointer-events:none;
+  }
+
+  /* ---------- CTA glow pulse ---------- */
+  #s11 .cta{position:relative;}
+  #s11 .cta::before{
+    content:'';position:absolute;inset:-10px;border-radius:100px;
+    background:radial-gradient(circle, rgba(255,255,255,0.35), transparent 70%);
+    opacity:0;transition:opacity .4s var(--ease);z-index:-1;
+  }
+  #s11 .cta:hover::before{opacity:1;}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="logo">TWEENTECH</div>
+  <nav>
+    <a href="#s2">Story</a>
+    <a href="#s5">Services</a>
+    <a href="#s9">Proof</a>
+    <a href="#s11">Contact</a>
+  </nav>
+</header>
+
+<!-- SCENE 1 — COLD OPEN -->
+<section class="scene" id="s1">
+  <div class="hero-media">
+    <img src="https://images.unsplash.com/photo-1771876002358-e870981466d8?auto=format&fit=crop&w=2400&q=80" alt="Abstract technology light streaks" loading="eager">
+  </div>
+  <div class="spotlight" id="heroSpotlight"></div>
+  <div class="eyebrow mono" style="color:rgba(255,255,255,0.6)"><span style="width:24px;height:1px;background:rgba(255,255,255,0.6);display:inline-block"></span>Accra, Ghana</div>
+  <h1 class="split" data-split><span class="line">Where tradition meets</span><span class="line"><span class="accent">tomorrow.</span></span></h1>
+  <div class="scroll-cue"><span class="dot"></span><span class="mono">Scroll to begin</span></div>
+  <div class="motif-wrap" id="motif1"></div>
+</section>
+
+<!-- SCENE 2 — THE TENSION -->
+<section class="scene" id="s2">
+  <div class="grid">
+    <div>
+      <div class="eyebrow mono">The Gap</div>
+      <h2 class="reveal-up">Progress rarely waits<br>for what came before it.</h2>
+      <p class="reveal-up">Across Ghana and beyond, businesses are asked to choose: hold onto the methods that built them, or adopt the technology that could carry them further. Too often, that choice costs something valuable.</p>
+    </div>
+    <div class="stat-col">
+      <div class="stat reveal-up"><div class="num">70%</div><div class="label mono">Of local businesses cite digital adoption as their biggest gap</div></div>
+      <div class="stat reveal-up"><div class="num">1:3</div><div class="label mono">Consumer-to-innovation ratio underserved by existing platforms</div></div>
+      <div class="stat reveal-up"><div class="num">∞</div><div class="label mono">Potential when tradition and technology work as one</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 3 — THE REVEAL -->
+<section class="scene" id="s3">
+  <div class="glow-orb" style="width:520px;height:520px;background:rgba(62,157,255,0.35);top:-10%;left:-8%;animation:drift 14s ease-in-out infinite;"></div>
+  <div class="glow-orb" style="width:420px;height:420px;background:rgba(255,255,255,0.12);bottom:-15%;right:-5%;animation:drift2 18s ease-in-out infinite;"></div>
+  <div class="eyebrow mono">Introducing</div>
+  <h2 class="reveal-up">Tweentech exists to build<br>that synergy — deliberately.</h2>
+  <p class="reveal-up">Formerly Tween Technologies. A Ghanaian company enthused by data science, software, training, mentorship and consumer services — built to create a thriving ecosystem where technology empowers, rather than replaces.</p>
+  <div class="motif-wrap" id="motif3"></div>
+</section>
+
+<!-- SCENE 4 — CORE MECHANISM -->
+<section class="scene" id="s4">
+  <div class="eyebrow mono">Our Philosophy</div>
+  <div class="mech-row">
+    <h2 class="reveal-up">We believe in best-of-breed solutions that improve what already works — never solutions that discard it.</h2>
+    <div class="mech-note reveal-up">
+      <span class="mono">01 / Method</span>
+      Every engagement starts by understanding what's already working before we introduce what's next.
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 5 — FEATURE: DATA SCIENCE -->
+<section class="scene feature" id="s5">
+  <div class="feature-inner">
+    <div class="feature-copy">
+      <div class="feature-num">01 — Data Science</div>
+      <h3 class="reveal-up">Decisions, grounded in evidence.</h3>
+      <p class="reveal-up">We turn scattered information into clear direction — building the models and pipelines that let businesses see further than instinct alone allows.</p>
+    </div>
+    <div class="feature-visual"><svg viewBox="0 0 400 300" id="viz-data"></svg></div>
+  </div>
+</section>
+
+<!-- SCENE 6 — FEATURE: SOFTWARE DEVELOPMENT -->
+<section class="scene feature reverse" id="s6">
+  <div class="feature-inner">
+    <div class="feature-visual"><svg viewBox="0 0 400 300" id="viz-software"></svg></div>
+    <div class="feature-copy">
+      <div class="feature-num">02 — Software Development</div>
+      <h3 class="reveal-up">Built to last, built to scale.</h3>
+      <p class="reveal-up">From first prototype to production system, we engineer software the way we'd want to inherit it — documented, dependable, and made for the long run.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 7 — FEATURE: TRAINING & MENTORSHIP -->
+<section class="scene feature" id="s7">
+  <div class="feature-inner">
+    <div class="feature-copy">
+      <div class="feature-num">03 — Training &amp; Mentorship</div>
+      <h3 class="reveal-up">Capability that stays after we leave.</h3>
+      <p class="reveal-up">Technology only compounds in value when people know how to carry it forward. We teach, mentor, and hand over — not just deliver.</p>
+    </div>
+    <div class="feature-visual"><svg viewBox="0 0 400 300" id="viz-training"></svg></div>
+  </div>
+</section>
+
+<!-- SCENE 8 — FEATURE: CONSUMER SERVICES -->
+<section class="scene feature reverse" id="s8">
+  <div class="feature-inner">
+    <div class="feature-visual"><svg viewBox="0 0 400 300" id="viz-consumer"></svg></div>
+    <div class="feature-copy">
+      <div class="feature-num">04 — Consumer Services</div>
+      <h3 class="reveal-up">Technology, made for everyday life.</h3>
+      <p class="reveal-up">Not every innovation needs to be complex to matter. We build consumer-facing services that meet people exactly where they are.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 9 — PROOF & TRUST -->
+<section class="scene" id="s9">
+  <div class="glow-orb" style="width:460px;height:460px;background:rgba(0,60,176,0.4);top:10%;right:-10%;animation:drift 16s ease-in-out infinite;"></div>
+  <div class="proof-grid">
+    <div>
+      <div class="eyebrow mono" style="color:rgba(255,255,255,0.6)"><span style="width:24px;height:1px;background:rgba(255,255,255,0.6);display:inline-block"></span>Why It Holds Up</div>
+      <h2 class="reveal-up" style="margin-bottom:0;">Built the way we'd want<br>our own systems built.</h2>
+    </div>
+    <div class="proof-media reveal-up">
+      <img src="https://images.unsplash.com/photo-1573164574572-cb89e39749b4?auto=format&fit=crop&w=1400&q=80" alt="Tweentech team collaborating" loading="lazy">
+      <div class="proof-caption mono">Placeholder — swap with real team photo</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat glass-dark reveal-up"><div class="num">2018</div><div class="label mono">Founded as Tween Technologies</div></div>
+    <div class="stat glass-dark reveal-up"><div class="num">4</div><div class="label mono">Core disciplines under one roof</div></div>
+    <div class="stat glass-dark reveal-up"><div class="num">GH</div><div class="label mono">Rooted in Ghana, built for the world</div></div>
+    <div class="stat glass-dark reveal-up"><div class="num">100%</div><div class="label mono">Client knowledge-transfer on every engagement</div></div>
+  </div>
+</section>
+
+<!-- SCENE 10 — UNDER THE HOOD -->
+<section class="scene" id="s10">
+  <div class="eyebrow mono">Under The Hood</div>
+  <h2 class="reveal-up">The values behind the build.</h2>
+  <div class="principles">
+    <div class="principle reveal-up"><span class="mono">Craft</span><p>Every solution is engineered with the same care we'd bring to our own product — no shortcuts that show up later.</p></div>
+    <div class="principle reveal-up"><span class="mono">Continuity</span><p>We design for what happens after launch, not just the moment of delivery.</p></div>
+    <div class="principle reveal-up"><span class="mono">Synergy</span><p>Man and technology, working in partnership — never one replacing the other.</p></div>
+  </div>
+</section>
+
+<!-- SCENE 11 — CLOSING -->
+<section class="scene" id="s11">
+  <div class="glow-orb" style="width:600px;height:600px;background:rgba(255,255,255,0.15);top:50%;left:50%;transform:translate(-50%,-50%);animation:drift 20s ease-in-out infinite;"></div>
+  <h2 class="reveal-up">Let's build the future,<br>without losing what got us here.</h2>
+  <a href="#" class="cta reveal-up">Start a conversation →</a>
+</section>
+
+<footer>
+  <div>© 2026 Tweentech. Formerly Tween Technologies.</div>
+  <div class="mono">Accra, Ghana</div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- split cold-open headline into lines/words for reveal ---- */
+document.querySelectorAll('[data-split] .line').forEach(line=>{
+  const words = line.textContent.split(' ');
+  line.innerHTML = words.map(w=>`<span class="split"><span>${w}</span></span>`).join(' ');
+});
+
+/* ---- Kente / circuit motif generator ----
+   Two interlocking path families: diagonal "kente" zigzags and
+   right-angled "circuit" traces, sharing the same stroke rhythm. */
+function buildMotif(container, opts={}){
+  const w = 1400, h = 220;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('preserveAspectRatio','none');
+  container.appendChild(svg);
+  const colors = opts.colors || ['#3E9DFF','#003CB0'];
+  const paths = [];
+  // kente zigzag rows
+  for(let row=0; row<3; row++){
+    const y = 40 + row*60;
+    let d = `M 0 ${y}`;
+    for(let x=0;x<=w;x+=70){
+      const dy = (Math.floor(x/70)%2===0)? -18:18;
+      d += ` L ${x+70} ${y+dy}`;
+    }
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d', d);
+    p.setAttribute('class','motif-line');
+    p.setAttribute('stroke', colors[row%colors.length]);
+    p.setAttribute('opacity', 0.55 - row*0.12);
+    svg.appendChild(p);
+    paths.push(p);
+  }
+  // circuit right-angle trace overlay
+  let cd = `M 0 110`;
+  let cx = 0;
+  while(cx < w){
+    const seg = 60 + Math.random()*40;
+    cx += seg;
+    cd += ` L ${cx} 110`;
+    const jump = (Math.random()>0.5? 1:-1) * (20+Math.random()*20);
+    cd += ` L ${cx} ${110+jump}`;
+  }
+  const cp = document.createElementNS('http://www.w3.org/2000/svg','path');
+  cp.setAttribute('d', cd);
+  cp.setAttribute('class','motif-line');
+  cp.setAttribute('stroke', '#ffffff');
+  cp.setAttribute('opacity', opts.circuitOpacity ?? 0.25);
+  svg.appendChild(cp);
+  paths.push(cp);
+
+  // prep for draw-on animation
+  paths.forEach(p=>{
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = len;
+    p.style.strokeDashoffset = len;
+  });
+  return paths;
+}
+
+const motif1Paths = buildMotif(document.getElementById('motif1'), {circuitOpacity:0.18});
+const motif3Paths = buildMotif(document.getElementById('motif3'), {colors:['#ffffff','#ffffff'], circuitOpacity:0.12});
+
+/* ---- simple abstract feature illustrations ---- */
+function drawFeatureViz(id, kind){
+  const svg = document.getElementById(id);
+  if(!svg) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const bg = document.createElementNS(ns,'rect');
+  bg.setAttribute('width','400'); bg.setAttribute('height','300'); bg.setAttribute('fill','#F5F8FC');
+  svg.appendChild(bg);
+
+  if(kind==='data'){
+    const pts = [60,140,90,120,180,60,110,40,170,20,150,10];
+    let d = `M 20 260`;
+    for(let i=0;i<12;i++){ d += ` L ${20+i*33} ${260-pts[i%pts.length]}`; }
+    const path = document.createElementNS(ns,'path');
+    path.setAttribute('d', d); path.setAttribute('fill','none');
+    path.setAttribute('stroke','#003CB0'); path.setAttribute('stroke-width','2.5');
+    path.setAttribute('class','viz-anim');
+    svg.appendChild(path);
+    [40,90,150,210,270,330,380].forEach((x,i)=>{
+      const c = document.createElementNS(ns,'circle');
+      c.setAttribute('cx',x); c.setAttribute('cy', 260-pts[i%pts.length]); c.setAttribute('r','4');
+      c.setAttribute('fill','#3E9DFF'); c.setAttribute('class','viz-anim');
+      svg.appendChild(c);
+    });
+  }
+  if(kind==='software'){
+    for(let i=0;i<4;i++){
+      const r = document.createElementNS(ns,'rect');
+      r.setAttribute('x', 40); r.setAttribute('y', 40+i*55);
+      r.setAttribute('width', 120+i*40); r.setAttribute('height', 14);
+      r.setAttribute('rx',7); r.setAttribute('fill', i%2===0?'#003CB0':'#3E9DFF');
+      r.setAttribute('opacity', 0.85 - i*0.1);
+      r.setAttribute('class','viz-anim');
+      svg.appendChild(r);
+    }
+  }
+  if(kind==='training'){
+    for(let i=0;i<3;i++){
+      const c = document.createElementNS(ns,'circle');
+      c.setAttribute('cx', 90+i*110); c.setAttribute('cy', 150); c.setAttribute('r', 34);
+      c.setAttribute('fill','none'); c.setAttribute('stroke', i===1?'#003CB0':'#3E9DFF');
+      c.setAttribute('stroke-width','2.5'); c.setAttribute('class','viz-anim');
+      svg.appendChild(c);
+      if(i<2){
+        const l = document.createElementNS(ns,'line');
+        l.setAttribute('x1', 124+i*110); l.setAttribute('y1',150);
+        l.setAttribute('x2', 200+i*(-24)+i*134); l.setAttribute('y2',150);
+        l.setAttribute('stroke','#3E9DFF'); l.setAttribute('stroke-width','2');
+        l.setAttribute('class','viz-anim');
+        svg.appendChild(l);
+      }
+    }
+  }
+  if(kind==='consumer'){
+    const rect = document.createElementNS(ns,'rect');
+    rect.setAttribute('x',150); rect.setAttribute('y',40); rect.setAttribute('width',100); rect.setAttribute('height',220);
+    rect.setAttribute('rx',14); rect.setAttribute('fill','none'); rect.setAttribute('stroke','#003CB0');
+    rect.setAttribute('stroke-width','2.5'); rect.setAttribute('class','viz-anim');
+    svg.appendChild(rect);
+    [90,130,170].forEach((y,i)=>{
+      const b = document.createElementNS(ns,'rect');
+      b.setAttribute('x',166); b.setAttribute('y',y); b.setAttribute('width',68); b.setAttribute('height',18);
+      b.setAttribute('rx',4); b.setAttribute('fill', i===1?'#3E9DFF':'#dbe6f7');
+      b.setAttribute('class','viz-anim');
+      svg.appendChild(b);
+    });
+  }
+}
+drawFeatureViz('viz-data','data');
+drawFeatureViz('viz-software','software');
+drawFeatureViz('viz-training','training');
+drawFeatureViz('viz-consumer','consumer');
+
+if(reduceMotion){
+  document.querySelectorAll('.split span, .reveal-up, .viz-anim').forEach(el=>{
+    el.style.opacity = 1; el.style.transform='none';
+  });
+  motif1Paths.concat(motif3Paths).forEach(p=> p.style.strokeDashoffset = 0);
+} else {
+
+  /* Cold open entrance */
+  gsap.set('#s1 .split span', {yPercent:120});
+  gsap.set('#s1 .scroll-cue, #s1 .eyebrow', {opacity:0, y:10});
+  const tl1 = gsap.timeline({delay:0.2});
+  tl1.to('#s1 .eyebrow', {opacity:1, y:0, duration:0.6, ease:'power2.out'})
+     .to('#s1 .split span', {yPercent:0, duration:1, ease:'power4.out', stagger:0.05}, '-=0.3')
+     .to('#s1 .scroll-cue', {opacity:1, y:0, duration:0.6}, '-=0.4')
+     .to(motif1Paths, {strokeDashoffset:0, duration:1.6, ease:'power2.inOut', stagger:0.1}, '-=0.8');
+
+  /* Generic reveal-up for scene content */
+  gsap.utils.toArray('.reveal-up').forEach(el=>{
+    gsap.fromTo(el, {opacity:0, y:34}, {
+      opacity:1, y:0, duration:0.9, ease:'power3.out',
+      scrollTrigger:{ trigger:el, start:'top 82%', toggleActions:'play none none reverse' }
+    });
+  });
+
+  /* Motif 3 draw-on when reveal scene enters */
+  ScrollTrigger.create({
+    trigger:'#s3', start:'top 60%',
+    onEnter:()=> gsap.to(motif3Paths, {strokeDashoffset:0, duration:1.8, ease:'power2.inOut', stagger:0.12}),
+    onLeaveBack:()=> gsap.to(motif3Paths, {strokeDashoffset: p=>p.getTotalLength ? p.getTotalLength():0, duration:0.6})
+  });
+
+  /* Feature illustrations: draw-in */
+  gsap.utils.toArray('.feature-visual').forEach(vis=>{
+    gsap.fromTo(vis, {opacity:0, scale:0.94}, {
+      opacity:1, scale:1, duration:1, ease:'power3.out',
+      scrollTrigger:{ trigger:vis, start:'top 80%', toggleActions:'play none none reverse' }
+    });
+  });
+
+  /* Stats count-up feel via simple scale/opacity punch */
+  gsap.utils.toArray('.stat .num').forEach(el=>{
+    gsap.fromTo(el, {opacity:0, y:16}, {
+      opacity:1, y:0, duration:0.7, ease:'back.out(1.6)',
+      scrollTrigger:{ trigger:el, start:'top 88%', toggleActions:'play none none reverse' }
+    });
+  });
+
+  /* Header contrast: switch nav color depending on scene background */
+  const darkScenes = ['#s1','#s3','#s9','#s11'];
+  ScrollTrigger.create({
+    trigger:'body', start:0, end:'max',
+    onUpdate:()=>{} // mix-blend-mode:difference on header already auto-contrasts
+  });
+}
+
+/* Cursor-reactive spotlight on hero (AI-product signature detail) */
+if(!reduceMotion){
+  const heroSection = document.getElementById('s1');
+  const spot = document.getElementById('heroSpotlight');
+  heroSection.addEventListener('mousemove', e=>{
+    const r = heroSection.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    spot.style.setProperty('--mx', x + '%');
+    spot.style.setProperty('--my', y + '%');
+  });
+} else {
+  document.querySelectorAll('.hero-media img').forEach(el=> el.style.animation = 'none');
+  document.querySelectorAll('.glow-orb').forEach(el=> el.style.animation = 'none');
+}
+
+/* smooth in-page nav scrolling */
+document.querySelectorAll('nav a').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior: reduceMotion? 'auto':'smooth'});
+  });
+});
+
+ScrollTrigger.refresh();
+</script>
+</body>
+</html>
